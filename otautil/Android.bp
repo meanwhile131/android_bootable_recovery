@@ -26,9 +26,14 @@ cc_library_static {
         "rangeset.cpp",
     ],
 
+    // TWRP's ZipUtil.h includes ziparchive/zip_archive.h; the Kati build
+    // adds this header path and the AOSP-derived Soong definition omitted it.
+    include_dirs: ["system/core/libziparchive/include"],
+
     static_libs: [
         "libselinux",
         "libbase",
+        "libziparchive",
     ],
 
     cflags: [

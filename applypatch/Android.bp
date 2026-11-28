@@ -22,6 +22,16 @@ cc_defaults {
         "-Werror",
     ],
 
+    // TWRP's applypatch.cpp includes "bmlutils/bmlutils.h" and
+    // "mtdutils/mtdutils.h" relative to bootable/recovery; the embedded
+    // mtdutils sources need their own directory for "mtdutils.h"/"mounts.h".
+    include_dirs: [
+        // mtdutils must come first: its "mounts.h" shadows TWRP's C++-only
+        // bootable/recovery/mounts.h when compiling the embedded C sources.
+        "bootable/recovery/mtdutils",
+        "bootable/recovery",
+    ],
+
     local_include_dirs: [
         "include",
     ],
@@ -41,6 +51,11 @@ cc_library_static {
         "bspatch.cpp",
         "freecache.cpp",
         "imgpatch.cpp",
+        // TWRP's patched applypatch.cpp uses mtd_* symbols. Its Kati
+        // makefile embeds libmtdutils via LOCAL_WHOLE_STATIC_LIBRARIES;
+        // do the same for Soong by compiling the sources in directly.
+        "mtdutils.c",
+        "mounts.c",
     ],
 
     export_include_dirs: [
